@@ -1,0 +1,52 @@
+[project]
+name = "dendrostitcher"
+authors = [
+	{ name = "Mattia Egloff", email = "mattia.egloff@pm.me"},
+	{ name = "Elsa Bernauer", email = "elsa.bernauer@unil.ch"}
+]
+maintainers = [
+ 	{ name = "Mattia Egloff", email = "mattia.egloff@pm.me"}
+]
+license = "MIT"
+version = "0.1.0"
+description = "Microscopy tile stitcher with per-seam QA"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "numpy>=2.4.4",
+    "opencv-python>=4.13.0.92",
+    "pillow>=12.2.0",
+    "pytest>=9.0.3",
+    "ruff>=0.15.12",
+    "scikit-image>=0.26.0",
+    "scipy>=1.17.1",
+]
+
+# Console-script entry points. After `uv sync` (which installs the
+# project as editable), these are runnable as e.g. `uv run stitch
+# "CMN 202.01 A"` or `uv run seam_qa _stitched/*_preview.jpg`.
+[project.scripts]
+stitch = "stitch:main"
+seam_qa = "seam_qa:main"
+find_blur = "find_blur:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+# Mount ./src/ at the wheel root so src/stitch.py becomes
+# top-level `import stitch`, src/canvas.py becomes `import canvas`,
+# etc. Keeps the source tree under src/ but flattens it for install
+# so we can drop the sys.path hacks in stitch.py.
+[tool.hatch.build.targets.wheel]
+packages = ["src"]
+sources = ["src"]
+
+# Tool config: pyright + pytest both honour `pythonpath = ["src"]`
+# without needing the project installed. Useful for pre-install
+# editing.
+[tool.pyright]
+extraPaths = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
